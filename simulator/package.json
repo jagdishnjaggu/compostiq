@@ -1,0 +1,11 @@
+{
+  "name": "compostiq-simulator",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node simulator.js"
+  },
+  "dependencies": {
+    "firebase": "^12.10.0"
+  }
+}

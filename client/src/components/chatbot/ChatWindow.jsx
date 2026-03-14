@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Send, Loader2 } from 'lucide-react';
 import MessageBubble from './MessageBubble';
-import { sendChatMessage } from '../../services/api';
+import { sendChatMessage } from '../../services/gemini';
 
 const SUGGESTED_QUESTIONS = [
   'Is my compost healthy?',

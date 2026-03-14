@@ -1,6 +1,12 @@
-import { useState, useEffect, useCallback } from 'react';
-import { getSocket } from '../services/socket';
-import { fetchLatestReading, fetchSensorData } from '../services/api';
+import { useState, useEffect } from 'react';
+import {
+  sensorDataRef,
+  query,
+  orderBy,
+  limit,
+  onSnapshot,
+} from '../services/firebase';
+import { generateAlerts, generateSuggestions } from '../utils/thresholds';
 
 export function useSensorData() {
   const [latest, setLatest] = useState(null);
@@ -8,47 +14,39 @@ export function useSensorData() {
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const loadInitialData = useCallback(async () => {
-    try {
-      const [latestData, historyData] = await Promise.all([
-        fetchLatestReading(),
-        fetchSensorData('24h', 200),
-      ]);
-      setLatest(latestData);
-      setHistory(historyData);
-      if (latestData?.alerts?.length) {
-        setAlerts(latestData.alerts);
-      }
-    } catch (err) {
-      console.error('Failed to load sensor data:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    loadInitialData();
+    const q = query(sensorDataRef, orderBy('createdAt', 'desc'), limit(200));
 
-    const socket = getSocket();
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      if (snapshot.empty) {
+        setLoading(false);
+        return;
+      }
 
-    socket.on('new-reading', (data) => {
-      setLatest(data);
-      setHistory(prev => {
-        const updated = [...prev, data];
-        if (updated.length > 200) updated.shift();
-        return updated;
-      });
+      const docs = snapshot.docs.map(doc => ({
+        _id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+      })).reverse();
+
+      setHistory(docs);
+
+      const latestDoc = docs[docs.length - 1];
+      if (latestDoc) {
+        const currentAlerts = generateAlerts(latestDoc);
+        const suggestions = generateSuggestions(latestDoc, latestDoc.phase);
+        setLatest({ ...latestDoc, suggestions });
+        setAlerts(currentAlerts);
+      }
+
+      setLoading(false);
+    }, (error) => {
+      console.error('Firestore listener error:', error);
+      setLoading(false);
     });
 
-    socket.on('alert', (newAlerts) => {
-      setAlerts(newAlerts);
-    });
-
-    return () => {
-      socket.off('new-reading');
-      socket.off('alert');
-    };
-  }, [loadInitialData]);
+    return () => unsubscribe();
+  }, []);
 
   return { latest, history, alerts, loading };
 }

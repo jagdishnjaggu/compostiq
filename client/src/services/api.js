@@ -1,31 +1,81 @@
-const API_BASE = import.meta.env.PROD
-  ? 'https://compostiq.onrender.com/api'
-  : '/api';
+import {
+  sensorDataRef,
+  query,
+  orderBy,
+  limit,
+  where,
+  getDocs,
+  Timestamp,
+} from './firebase';
+import { detectPhase, generateAlerts, generateSuggestions } from '../utils/thresholds';
 
-export async function fetchSensorData(range = '24h', limit = 500) {
-  const res = await fetch(`${API_BASE}/sensor-data?range=${range}&limit=${limit}`);
-  if (!res.ok) throw new Error('Failed to fetch sensor data');
-  return res.json();
+function getTimeFilter(range) {
+  const now = new Date();
+  const ms = {
+    '1h': 60 * 60 * 1000,
+    '24h': 24 * 60 * 60 * 1000,
+    '7d': 7 * 24 * 60 * 60 * 1000,
+    '30d': 30 * 24 * 60 * 60 * 1000,
+  };
+  return new Date(now.getTime() - (ms[range] || ms['24h']));
+}
+
+export async function fetchSensorData(range = '24h', maxResults = 500) {
+  const since = getTimeFilter(range);
+  const q = query(
+    sensorDataRef,
+    where('createdAt', '>=', Timestamp.fromDate(since)),
+    orderBy('createdAt', 'asc'),
+    limit(maxResults)
+  );
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(doc => ({
+    _id: doc.id,
+    ...doc.data(),
+    createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+  }));
 }
 
 export async function fetchLatestReading() {
-  const res = await fetch(`${API_BASE}/sensor-data/latest`);
-  if (!res.ok) throw new Error('Failed to fetch latest reading');
-  return res.json();
+  const q = query(sensorDataRef, orderBy('createdAt', 'desc'), limit(1));
+  const snapshot = await getDocs(q);
+  if (snapshot.empty) return null;
+
+  const doc = snapshot.docs[0];
+  const data = {
+    _id: doc.id,
+    ...doc.data(),
+    createdAt: doc.data().createdAt?.toDate?.()?.toISOString() || new Date().toISOString(),
+  };
+
+  data.suggestions = generateSuggestions(data, data.phase);
+  return data;
 }
 
 export async function fetchStats(range = '24h') {
-  const res = await fetch(`${API_BASE}/sensor-data/stats?range=${range}`);
-  if (!res.ok) throw new Error('Failed to fetch stats');
-  return res.json();
-}
+  const data = await fetchSensorData(range, 1000);
+  if (data.length === 0) return null;
 
-export async function sendChatMessage(message) {
-  const res = await fetch(`${API_BASE}/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message }),
-  });
-  if (!res.ok) throw new Error('Failed to send chat message');
-  return res.json();
+  const temps = data.map(d => d.temperature);
+  const moistures = data.map(d => d.moisture);
+  const gases = data.map(d => d.gasLevel);
+  const fills = data.map(d => d.fillLevel);
+
+  const avg = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
+
+  return {
+    avgTemp: avg(temps),
+    minTemp: Math.min(...temps),
+    maxTemp: Math.max(...temps),
+    avgMoisture: avg(moistures),
+    minMoisture: Math.min(...moistures),
+    maxMoisture: Math.max(...moistures),
+    avgGas: avg(gases),
+    minGas: Math.min(...gases),
+    maxGas: Math.max(...gases),
+    avgFill: avg(fills),
+    minFill: Math.min(...fills),
+    maxFill: Math.max(...fills),
+    count: data.length,
+  };
 }
