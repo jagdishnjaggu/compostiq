@@ -1,4 +1,6 @@
-const API_BASE = '/api';
+const API_BASE = import.meta.env.PROD
+  ? 'https://compostiq.onrender.com/api'
+  : '/api';
 
 export async function fetchSensorData(range = '24h', limit = 500) {
   const res = await fetch(`${API_BASE}/sensor-data?range=${range}&limit=${limit}`);
