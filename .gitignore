@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.DS_Store
+*.log
+
+# Large video files (too big for GitHub)
+client/public/photos/*.mp4
+client/src/assets/Photos/
