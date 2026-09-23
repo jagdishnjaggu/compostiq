@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
-const GEMINI_API_KEY = 'AIzaSyBOlXjvR8V1JW8zKQd39TCzIM-AHgrRiXc';
+const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;  // set in client/.env (not in git)
 
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 const model = genAI.getGenerativeModel({ model: 'gemini-pro' });

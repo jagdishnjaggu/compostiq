@@ -1,0 +1,329 @@
+============================================================
+COMPOSTIQ — PROJECT DETAILS FOR PRESENTATION
+Hackathon 2026 | Team Reckon
+============================================================
+
+
+------------------------------------------------------------
+1. PROJECT NAME & TAGLINE
+------------------------------------------------------------
+
+Name: CompostIQ
+Tagline: "Smart Composting, Simplified"
+Description: An IoT-powered smart composting solution that combines real-time sensor monitoring with cloud analytics and AI-driven insights to make composting more efficient, accessible, and data-driven — from small farms to large-scale operations.
+
+
+------------------------------------------------------------
+2. TEAM DETAILS
+------------------------------------------------------------
+
+Team Name: Team Reckon
+
+Members:
+  1. Aryan Jangid — Team Lead (R&D, IoT Development)
+     LinkedIn: https://www.linkedin.com/in/aryan-jangid-024a2538a
+
+  2. Kanak Sharma — IoT Engineer
+     LinkedIn: https://www.linkedin.com/in/kanak-sharma-068a7b333
+
+  3. Jagdish Patel — Web Developer & Product Manager
+     LinkedIn: https://www.linkedin.com/in/jagdish-patel-143585328
+
+
+------------------------------------------------------------
+3. THE PROBLEM
+------------------------------------------------------------
+
+- Traditional composting relies on guesswork and manual checks.
+- Anaerobic conditions create methane and foul odors that go undetected.
+- Incorrect moisture and temperature slow down decomposition significantly.
+- No easy way to know when compost is ready or what phase it is in.
+- Farmers waste time, effort, and organic material due to lack of data.
+- Poorly managed compost produces greenhouse gases instead of reducing them.
+
+
+------------------------------------------------------------
+4. OUR SOLUTION
+------------------------------------------------------------
+
+CompostIQ solves this by combining hardware (IoT sensors) with a cloud-based web application:
+
+- IoT sensors continuously monitor temperature, moisture, gas levels, and fill level inside the compost bin.
+- Data is streamed to Firebase Firestore in real time.
+- The web dashboard displays live sensor readings, detects composting phases automatically, and generates smart alerts and actionable suggestions.
+- An AI chatbot (powered by Google Gemini) lets users ask composting questions and get expert advice tailored to their bin's current conditions.
+- A beautiful, modern dashboard makes the data actionable — no expertise required.
+
+
+------------------------------------------------------------
+5. HARDWARE / IoT SYSTEM
+------------------------------------------------------------
+
+Core Controller: ESP32
+  - Low-power microcontroller with built-in Wi-Fi
+  - Enables reliable field telemetry and OTA (Over-the-Air) updates
+
+Sensors Used:
+  1. DS18B20 (Temperature Sensor)
+     - Tracks composting phases (mesophilic → thermophilic → cooling → curing)
+     - Evaluates microbial activity through temperature changes
+
+  2. Capacitive Moisture Sensor
+     - Provides accurate moisture readings without corrosion (unlike resistive sensors)
+     - Helps prevent anaerobic zones caused by excess moisture
+
+  3. MQ-135 (Gas Sensor)
+     - Detects VOC (Volatile Organic Compounds), Ammonia, and malodor
+     - Acts as an early warning system for anaerobic decomposition
+
+  4. HC-SR04 (Ultrasonic Sensor)
+     - Measures fill level and bulking height inside the compost bin
+     - Triggers alerts when the bin is full or material is unevenly distributed
+
+Data Flow: Sensors → ESP32 → Wi-Fi → Firebase Firestore → Web Dashboard
+
+
+------------------------------------------------------------
+6. SOFTWARE ARCHITECTURE
+------------------------------------------------------------
+
+Architecture Type: Serverless (no dedicated backend server needed)
+
+Frontend:
+  - React.js (built with Vite)
+  - Tailwind CSS for styling
+  - React Router v6 for page navigation
+  - Recharts for data visualization (charts, sparklines)
+  - Leaflet.js / React-Leaflet for interactive deployment maps
+  - Lucide React for icons
+
+Database & Real-time:
+  - Firebase Firestore (NoSQL cloud database)
+  - Real-time updates via Firestore onSnapshot listeners
+  - Data refreshes automatically when new sensor readings arrive
+
+AI / Chatbot:
+  - Google Gemini AI (gemini-pro model)
+  - Called directly from the frontend
+  - Contextual composting expert — answers questions about composting techniques, troubleshooting, C:N ratios, etc.
+
+Deployment:
+  - Frontend hosted on Netlify (static site hosting)
+  - No backend server required — Firebase handles everything
+  - GitHub for version control
+
+IoT Simulator:
+  - Node.js script that generates realistic sensor data
+  - Writes directly to Firebase Firestore
+  - Simulates the ESP32 for demo/testing purposes
+  - Sends a new reading every 20 minutes (realistic interval)
+
+
+------------------------------------------------------------
+7. WEB APPLICATION PAGES & FEATURES
+------------------------------------------------------------
+
+Page 1: LANDING PAGE (Public)
+  - Hero section with tagline "Smart Composting, Simplified"
+  - Key stats: "60% Faster Composting", "24/7 Live Monitoring", "AI Powered Insights"
+  - Feature highlights: Real-time Monitoring, Phase Detection, Smart Alerts, AI Chatbot
+  - "How It Works" section: Sensors Collect → Cloud Analyzes → You Act
+  - Call-to-action to sign in
+
+Page 2: LOGIN PAGE
+  - Demo login for hackathon purposes
+  - Gates access to the dashboard and internal pages
+
+Page 3: DASHBOARD (Main Page — Protected)
+  - 4 Sensor Cards: Temperature (°C), Moisture (%), Gas Level (PPM), Fill Level (%)
+    - Each card shows current value, status indicator (optimal/warning/danger), and a sparkline mini-chart
+  - Phase Indicator: Shows current composting phase (Mesophilic, Thermophilic, Cooling, Curing) with progress bar
+  - Alert Panel: Displays active warnings/dangers with severity levels and actionable suggestions
+  - Fill Level Visual: Animated visual representation of bin fill percentage
+  - Trend Chart: 24-hour historical chart for temperature and moisture
+
+Page 4: ANALYTICS (Protected)
+  - Historical data visualization
+  - Statistics cards showing min, max, average, and current values for each sensor
+  - Longer time-range charts for trend analysis
+
+Page 5: AI CHATBOT (Protected)
+  - Chat interface for composting queries
+  - Powered by Google Gemini AI
+  - Context-aware — understands composting science
+  - Example queries: "Why does my compost smell?", "What's the ideal C:N ratio?", "When is compost ready?"
+
+Page 6: PHOTO GALLERY (Protected)
+  - Real photos from the composting sites and farm
+  - Categories: Farm photos, Composting process photos
+  - 13 photos + 2 videos from Organic Agro Farm, Jodhpur
+  - Lightbox viewer with navigation
+  - Video section with playback controls
+
+Page 7: DEPLOYMENTS MAP (Protected)
+  - Interactive map (Leaflet.js) showing installed and planned system locations
+  - Color-coded pins: Green = Active, Amber = Planned
+  - Stats bar: Active sites, Planned sites, Total sensors
+  - Deployment cards with details for each site
+
+Page 8: ABOUT (Protected)
+  - Project description and mission
+  - The Problem vs Our Solution comparison
+  - Hardware/Sensors section with details on each sensor
+  - Team member profiles with LinkedIn links
+  - Tech stack overview
+
+
+------------------------------------------------------------
+8. COMPOSTING SCIENCE BUILT INTO THE APP
+------------------------------------------------------------
+
+Composting Phases (Auto-detected by the app):
+  1. Mesophilic Phase (25–40°C)
+     - Initial phase — moderate temperature microbes breaking down material
+     - Progress: 25%
+
+  2. Thermophilic Phase (40–65°C)
+     - Peak phase — high-temperature microbes destroying pathogens and weed seeds
+     - Progress: 50%
+
+  3. Cooling Phase (<40°C after thermophilic)
+     - Primary decomposition complete, fungi begin working
+     - Progress: 75%
+
+  4. Curing Phase (sustained <35°C)
+     - Maturation — compost is stabilizing and almost ready to use
+     - Progress: 95%
+
+Sensor Thresholds:
+  - Temperature: Optimal 40–65°C, Warning <25°C or >65°C, Danger >70°C
+  - Moisture: Optimal 40–60%, Warning outside range, Danger <40% or >65%
+  - Gas Level: Warning >300 PPM, Danger >400 PPM
+  - Fill Level: Warning >80%, Danger >90%
+
+Smart Alerts Examples:
+  - "Temperature too high! Turn the pile to cool it down."
+  - "Moisture too low. Add water evenly across the pile."
+  - "High VOC/ammonia detected! Possible anaerobic zone — turn the pile."
+  - "Bin nearly full! Consider starting a new compost bin."
+
+Smart Suggestions Examples:
+  - "Your compost is in the initial mesophilic phase. Ensure a good mix of greens and browns."
+  - "Great! Your compost has reached thermophilic temperatures — pathogens and weed seeds are being destroyed."
+  - "Monitor closely — if it exceeds 65°C, turn the pile to prevent beneficial microbe die-off."
+  - "Your compost is in the curing/maturation phase. Let it rest for 2–4 weeks."
+
+
+------------------------------------------------------------
+9. DEPLOYMENT LOCATIONS
+------------------------------------------------------------
+
+1. Organic Agro Farm — Jodhpur (ACTIVE — Pilot Site)
+   - Location: Jodhpur, Rajasthan, India
+   - Coordinates: 26.195461, 72.892568
+   - Status: Active since March 2026
+   - Sensors: 4 (full sensor suite)
+   - Description: Pilot deployment with DS18B20, moisture, MQ-135, and ultrasonic sensors
+   - Google Maps: https://maps.app.goo.gl/aQ65DXAZCQmMxKSp6
+
+2. Fusha Ram Ji Ki Dhani (PLANNED)
+   - Location: Jodhpur, Rajasthan, India
+   - Coordinates: 26.182969, 72.881495
+   - Status: Coming Q3 2026
+   - Sensors: 4 (planned)
+
+3. Narayan Ji Ka Farm (PLANNED)
+   - Location: Jodhpur, Rajasthan, India
+   - Coordinates: 26.217492, 72.910589
+   - Status: Coming Q4 2026
+   - Sensors: 4 (planned)
+
+
+------------------------------------------------------------
+10. TECH STACK SUMMARY
+------------------------------------------------------------
+
+Category           | Technology
+-------------------|------------------------------------------
+Frontend Framework | React.js (with Vite build tool)
+Styling            | Tailwind CSS
+Routing            | React Router v6
+Charts             | Recharts
+Maps               | Leaflet.js / React-Leaflet
+Icons              | Lucide React
+Database           | Firebase Firestore (NoSQL, real-time)
+AI/Chatbot         | Google Gemini AI (gemini-pro)
+IoT Controller     | ESP32 (Wi-Fi enabled MCU)
+Hosting            | Netlify (frontend)
+Version Control    | GitHub
+Simulator          | Node.js script writing to Firestore
+
+
+------------------------------------------------------------
+11. KEY DIFFERENTIATORS / USPs
+------------------------------------------------------------
+
+1. End-to-End Solution: Hardware (IoT sensors) + Software (web dashboard) + AI (chatbot) — all integrated.
+2. Real-time Monitoring: Live sensor data streamed to a beautiful, intuitive dashboard.
+3. Automatic Phase Detection: No manual tracking — the system knows what phase your compost is in.
+4. Smart Alerts & Suggestions: Actionable, not just informational — tells you exactly what to do.
+5. AI-Powered Expert: Ask the chatbot anything about composting — it's like having a composting expert on call 24/7.
+6. Serverless Architecture: No backend server to manage — Firebase handles everything. Simple, scalable, cost-effective.
+7. Field-Proven: Deployed at a real farm (Organic Agro Farm, Jodhpur) with plans for expansion.
+8. Corrosion-Resistant Sensors: Capacitive moisture sensor avoids the corrosion problems of traditional resistive sensors.
+9. Beautiful UX: Modern, responsive UI designed for farmers and non-technical users.
+10. Scalable: Add more compost bins and farms easily — each gets its own sensor suite and dashboard view.
+
+
+------------------------------------------------------------
+12. FUTURE SCOPE / ROADMAP
+------------------------------------------------------------
+
+- Mobile app (React Native) for on-the-go monitoring
+- Push notifications for critical alerts
+- Multi-bin and multi-farm support with fleet management
+- Machine learning model trained on historical data to predict composting completion date
+- Integration with weather APIs to factor in ambient temperature and rainfall
+- Solar-powered sensor stations for remote/off-grid farms
+- Community marketplace to sell finished compost
+- Carbon credit tracking based on methane averted through proper composting
+- Integration with government agricultural schemes and subsidies
+
+
+------------------------------------------------------------
+13. IMPACT / WHY IT MATTERS
+------------------------------------------------------------
+
+Environmental:
+  - Reduces methane emissions from improperly managed compost (methane is 80x more potent than CO2 as a greenhouse gas)
+  - Promotes organic farming by producing high-quality compost
+  - Diverts organic waste from landfills
+
+Agricultural:
+  - Produces nutrient-rich compost faster (up to 60% time reduction)
+  - Improves soil health and crop yields
+  - Reduces dependency on chemical fertilizers
+
+Economic:
+  - Saves labor costs through automated monitoring
+  - Reduces compost failures and wasted material
+  - Low-cost IoT hardware (~$15-20 per sensor unit)
+
+Social:
+  - Makes composting accessible to non-experts
+  - Empowers small and marginal farmers with technology
+  - Promotes sustainable waste management practices
+
+
+------------------------------------------------------------
+14. LIVE DEMO / URLs
+------------------------------------------------------------
+
+- Live Website: Deployed on Netlify (URL available after deployment)
+- GitHub Repository: https://github.com/jagdishnjaggu/compostiq
+- Demo Login: Available on the login page (demo credentials)
+
+
+============================================================
+END OF DOCUMENT
+============================================================
